@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/api";
+import { isAxiosError } from "axios";
 import { ArrowLeft, Building2, UserCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
@@ -40,8 +41,14 @@ export default function CreateTenantPage() {
       });
 
       router.push("/tenants");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to provision Jamaat.");
+    } catch (err: unknown) {
+      if (isAxiosError(err)) {
+        setError(err.response?.data?.message || "Failed to provision Jamaat.");
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Failed to provision Jamaat.");
+      }
     } finally {
       setLoading(false);
     }

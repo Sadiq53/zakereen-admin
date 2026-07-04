@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { X, ArrowRightLeft, Loader2, AlertCircle, Search, MapPin } from "lucide-react";
 import api from "@/lib/api";
 import { useDebounce } from "@/lib/hooks/useDebounce";
+import { User } from "@/types/models";
+import { isAxiosError } from "axios";
 
 interface TransferJamaatModalProps {
   isOpen: boolean;
@@ -14,7 +16,7 @@ interface TransferJamaatModalProps {
     fullname: string;
     belongsto: string; // current party
     role: string;
-    tenantId: any; // old tenant
+    tenantId: { _id: string; name?: string } | string | null; // old tenant
   };
 }
 
@@ -57,9 +59,9 @@ export function TransferJamaatModal({ isOpen, onClose, onSuccess, user }: Transf
       // Fetch users in the CURRENT group (requires the server to handle finding users in the current tenant's party)
       // Our API might require tenantId if logged in as rootadmin, but if user is rootadmin they can just pass the user's current tenantId?
       // For now, we assume the API handles it if we pass the party name. Actually, to be safe, we should pass the tenantId.
-      api.get(`/users/fetch/paginated?party=${user.belongsto}&jamaat=${user.tenantId.name || user.tenantId}&limit=100`)
+      api.get(`/users/fetch/paginated?party=${user.belongsto}&jamaat=${(typeof user.tenantId === 'object' && user.tenantId !== null ? user.tenantId.name : user.tenantId) || ''}&limit=100`)
         .then(res => {
-          const members = res.data.users.filter((m: any) => m._id !== user._id);
+          const members = res.data.users.filter((m: User) => m._id !== user._id);
           setPartyMembers(members);
         })
         .catch(err => console.error(err))
@@ -82,8 +84,14 @@ export function TransferJamaatModal({ isOpen, onClose, onSuccess, user }: Transf
       });
       onSuccess();
       onClose();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to transfer Jamaat");
+    } catch (err) {
+      if (isAxiosError(err)) {
+        setError(err.response?.data?.message || "Failed to transfer Jamaat");
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Failed to transfer Jamaat");
+      }
     } finally {
       setLoading(false);
     }
@@ -121,7 +129,7 @@ export function TransferJamaatModal({ isOpen, onClose, onSuccess, user }: Transf
           <div>
             <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Current Jamaat</label>
             <div className="w-full px-4 py-2.5 bg-muted/50 border border-border/30 rounded-xl text-sm font-medium text-muted-foreground">
-              {user.tenantId?.name || "Unknown"}
+              {(typeof user.tenantId === 'object' && user.tenantId !== null ? user.tenantId.name : typeof user.tenantId === 'string' ? user.tenantId : "Unknown")}
             </div>
           </div>
           

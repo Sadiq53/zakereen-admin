@@ -4,23 +4,12 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import api from "@/lib/api";
-import { 
-  BarChart3, 
-  Users, 
-  Calendar, 
-  TrendingUp, 
-  Clock, 
-  BookOpen, 
-  Trophy,
-  Filter,
-  Search,
-  ArrowUpDown,
-  Activity
-} from "lucide-react";
+import { TrendingUp, Users, Building2, Calendar, Award, Activity, Search, MapPin, Loader2, BookOpen, Trophy, Filter, ArrowUpDown, BarChart3, Clock } from "lucide-react";
+import { Kalam, Tenant } from "@/types/models";
 import Link from "next/link";
 
 // ── Mini Stat Card ────────────────────────────────────────────
-function StatCard({ label, value, icon: Icon, subvalue }: { label: string; value: string | number; icon: any; subvalue?: string }) {
+function StatCard({ label, value, icon: Icon, subvalue }: { label: string; value: string | number; icon: React.ElementType; subvalue?: string }) {
   return (
     <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-4">
@@ -121,11 +110,11 @@ export default function AnalyticsPage() {
               {tenantKalams?.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">No recital data available.</p>
               ) : (
-                tenantKalams?.slice(0, 5).map((kalam: any, i: number) => (
+                tenantKalams?.slice(0, 5).map((kalam: Kalam & { count?: number }, i: number) => (
                   <div key={i} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-muted-foreground w-4">{i + 1}.</span>
-                      <span className="text-sm font-medium truncate max-w-[150px]">{kalam.name}</span>
+                      <span className="text-sm font-medium truncate max-w-[150px]">{kalam.title}</span>
                     </div>
                     <span className="text-xs font-semibold px-2 py-1 bg-secondary rounded-md">{kalam.count}</span>
                   </div>
@@ -144,7 +133,7 @@ export default function AnalyticsPage() {
               {tenantParties?.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">No party data available.</p>
               ) : (
-                tenantParties?.map((party: any, idx: number) => (
+                tenantParties?.map((party: { _id?: string, name: string, eventCount?: number }, idx: number) => (
                   <div key={idx} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-muted-foreground w-4">{idx + 1}.</span>
@@ -155,7 +144,7 @@ export default function AnalyticsPage() {
                         <span className="text-sm font-medium">{party._id}</span>
                       </div>
                     </div>
-                    <span className="text-xs font-semibold px-2 py-1 bg-secondary rounded-md">{party.count}</span>
+                    <span className="text-xs font-semibold px-2 py-1 bg-secondary rounded-md">{party.eventCount}</span>
                   </div>
                 ))
               )}
@@ -183,7 +172,8 @@ export default function AnalyticsPage() {
   }
 
   // Root Admin View
-  const filteredTenants = allTenants?.filter((t: any) => 
+  type EnrichedTenant = Tenant & { tenantId: string, avgAttendanceRatio: number, avgParticipationRatio: number, userCount: number, occasionCount: number };
+  const filteredTenants = allTenants?.filter((t: EnrichedTenant) => 
     t.name.toLowerCase().includes(searchQuery.toLowerCase())
   ) || [];
 
@@ -254,7 +244,7 @@ export default function AnalyticsPage() {
                 <Trophy className="w-5 h-5 text-amber-500" />
               </div>
               <div className="space-y-4">
-                {globalStats?.topConsistentJamaats?.map((t: any, i: number) => (
+                {globalStats?.topConsistentJamaats?.map((t: { name: string, activeMembers: number, _id?: string, tenantId: string, userCount: number, occasionCount: number, avgAttendanceRatio: number }, i: number) => (
                   <Link href={`/tenants/${t.tenantId}`} key={t.tenantId} className="flex items-center justify-between p-4 rounded-xl border border-border/40 hover:bg-secondary/40 transition-colors group">
                     <div className="flex items-center gap-4">
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-secondary text-muted-foreground'}`}>
@@ -282,7 +272,7 @@ export default function AnalyticsPage() {
                   <TrendingUp className="w-4 h-4 text-zk-green-600" />
                 </div>
                 <div className="space-y-3">
-                  {globalStats?.topParticipationJamaats?.map((t: any, i: number) => (
+                  {globalStats?.topParticipationJamaats?.map((t: { name: string, tenantId: string, occasionCount: number, avgParticipationRatio: number }, i: number) => (
                     <Link href={`/tenants/${t.tenantId}`} key={t.tenantId} className="flex items-center justify-between py-3 border-b border-border/40 last:border-0 hover:px-2 transition-all rounded-md">
                       <div>
                         <p className="text-sm font-medium">{t.name}</p>
@@ -301,7 +291,7 @@ export default function AnalyticsPage() {
                   <BookOpen className="w-4 h-4 text-primary" />
                 </div>
                 <div className="space-y-3">
-                  {globalStats?.topKalams?.map((kalam: any, i: number) => (
+                  {globalStats?.topKalams?.map((kalam: { name: string, count: number, _id?: string }, i: number) => (
                     <div key={i} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
                       <div className="flex items-center gap-3">
                         <span className="text-xs font-bold text-muted-foreground w-4">{i + 1}.</span>
@@ -340,7 +330,7 @@ export default function AnalyticsPage() {
                 No Jamaats found matching "{searchQuery}"
               </div>
             ) : (
-              filteredTenants.map((t: any) => (
+              filteredTenants.map((t: EnrichedTenant) => (
                 <Link href={`/tenants/${t.tenantId}`} key={t.tenantId}>
                   <div className="bg-card border border-border/60 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-all group h-full flex flex-col">
                     <div className="flex items-start justify-between mb-4">

@@ -8,8 +8,19 @@ import { ArrowLeft, CheckCircle, Ban, Users, Calendar, BarChart3, User, Mail, Ha
 import { useState } from "react";
 import Image from "next/image";
 
+type MiqaatType = {
+  _id: string;
+  name?: string;
+  start_at?: string;
+  locationName?: string;
+  created_by?: { name?: string } | string;
+  images?: { url: string }[];
+  attendanceStats?: { expected?: number; present?: number; ratio?: number };
+  events?: { type: string; name?: string; partyName?: string; rating?: { score: number }[] }[];
+};
+
 // ── Mini Stat Card ────────────────────────────────────────────
-function StatCard({ label, value, icon: Icon }: { label: string; value: string | number; icon: any }) {
+function StatCard({ label, value, icon: Icon }: { label: string; value: string | number; icon: React.ElementType }) {
   return (
     <div className="bg-secondary/40 rounded-xl p-4 text-center">
       <Icon className="w-4 h-4 text-muted-foreground mx-auto mb-2" />
@@ -25,7 +36,7 @@ export default function TenantDetailsPage() {
   const queryClient = useQueryClient();
   const tenantId = params.id as string;
   const [suspendReason, setSuspendReason] = useState("");
-  const [selectedMiqaat, setSelectedMiqaat] = useState<any>(null);
+  const [selectedMiqaat, setSelectedMiqaat] = useState<MiqaatType | null>(null);
 
   const { data: tenant, isLoading } = useQuery({
     queryKey: ["tenant", tenantId],
@@ -234,7 +245,7 @@ export default function TenantDetailsPage() {
             ) : stats?.topParties?.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-4">No party data available.</p>
             ) : (
-              stats?.topParties?.map((party: any, idx: number) => (
+              stats?.topParties?.map((party: { party: string, count: number }, idx: number) => (
                 <div key={idx} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-bold text-muted-foreground w-4">{idx + 1}.</span>
@@ -259,7 +270,7 @@ export default function TenantDetailsPage() {
             ) : miqaats?.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-4">No recent miqaats found.</p>
             ) : (
-              miqaats?.map((miqaat: any) => (
+              miqaats?.map((miqaat: MiqaatType) => (
                 <div 
                   key={miqaat._id} 
                   onClick={() => setSelectedMiqaat(miqaat)}
@@ -301,7 +312,7 @@ export default function TenantDetailsPage() {
               ) : stats?.topAttendees?.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">No attendance data.</p>
               ) : (
-                stats?.topAttendees?.map((user: any, idx: number) => (
+                stats?.topAttendees?.map((user: { name: string, its: string, ratio: number, presentCount: number, totalRecords: number }, idx: number) => (
                   <div key={idx} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-zk-green-600 w-4">{idx + 1}.</span>
@@ -332,7 +343,7 @@ export default function TenantDetailsPage() {
               ) : stats?.lowestAttendees?.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">No attendance data.</p>
               ) : (
-                stats?.lowestAttendees?.map((user: any, idx: number) => (
+                stats?.lowestAttendees?.map((user: { name: string, its: string, ratio: number, presentCount: number, totalRecords: number }, idx: number) => (
                   <div key={idx} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold text-red-500 w-4">{idx + 1}.</span>
@@ -425,7 +436,7 @@ export default function TenantDetailsPage() {
                   {selectedMiqaat.created_by && (
                     <div className="flex items-center gap-1.5">
                       <User className="w-3.5 h-3.5" />
-                      {selectedMiqaat.created_by?.name || selectedMiqaat.created_by}
+                      {typeof selectedMiqaat.created_by === 'object' && selectedMiqaat.created_by !== null ? (selectedMiqaat.created_by as any).name : selectedMiqaat.created_by}
                     </div>
                   )}
                 </div>
@@ -460,7 +471,7 @@ export default function TenantDetailsPage() {
                 <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Event Photos</h3>
                 {selectedMiqaat.images && selectedMiqaat.images.length > 0 ? (
                   <div className="grid grid-cols-3 gap-3">
-                    {selectedMiqaat.images.map((img: any, i: number) => (
+                    {selectedMiqaat.images.map((img: { url: string }, i: number) => (
                       <div key={i} className="aspect-square relative rounded-xl overflow-hidden bg-secondary border border-border group">
                         {/* Note: since we don't have remotePatterns configured, use regular img for external urls safely */}
                         <img 
@@ -485,10 +496,10 @@ export default function TenantDetailsPage() {
                 <div>
                   <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Performances</h3>
                   <div className="space-y-2">
-                    {selectedMiqaat.events.map((ev: any, i: number) => {
+                    {selectedMiqaat.events.map((ev: { type: string, name?: string, partyName?: string, rating?: { score: number }[] }, i: number) => {
                       let avgRating = 0;
                       if (ev.rating && ev.rating.length > 0) {
-                        const totalScore = ev.rating.reduce((acc: number, curr: any) => acc + curr.score, 0);
+                        const totalScore = ev.rating?.reduce((acc: number, curr: { score: number }) => acc + curr.score, 0) || 0;
                         avgRating = totalScore / ev.rating.length;
                       }
 
@@ -501,7 +512,7 @@ export default function TenantDetailsPage() {
                               {ev.partyName && `· Recited by ${ev.partyName}`}
                             </p>
                           </div>
-                          {avgRating > 0 && (
+                          {avgRating > 0 && ev.rating && (
                             <div className="flex items-center gap-1.5 bg-amber-50 px-2 py-1 rounded-md border border-amber-100">
                               <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                               <span className="text-xs font-bold text-amber-700">{avgRating.toFixed(1)}</span>

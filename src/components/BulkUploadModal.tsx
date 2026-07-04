@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { X, Upload, Search, Loader2, FileText, CheckCircle2, AlertCircle } from "lucide-react";
 import api from "@/lib/api";
+import { isAxiosError } from "axios";
 import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@/lib/hooks/useDebounce";
@@ -53,7 +54,7 @@ export function BulkUploadModal({ isOpen, onClose, onSuccess }: BulkUploadModalP
     
     for (let i = 1; i < lines.length; i++) {
       const currentline = lines[i].split(',');
-      const obj: any = {};
+      const obj: Record<string, string> = {};
       
       for (let j = 0; j < headers.length; j++) {
         obj[headers[j]] = currentline[j] ? currentline[j].trim() : '';
@@ -109,8 +110,14 @@ export function BulkUploadModal({ isOpen, onClose, onSuccess }: BulkUploadModalP
       if (res.data.result.successCount > 0 || res.data.result.updatedCount > 0) {
         onSuccess();
       }
-    } catch (err: any) {
-      setError(err.message || err.response?.data?.message || "Failed to process bulk upload");
+    } catch (err: unknown) {
+      if (isAxiosError(err)) {
+        setError(err.response?.data?.message || "Failed to process bulk upload");
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Failed to process bulk upload");
+      }
     } finally {
       setLoading(false);
     }
@@ -266,7 +273,7 @@ export function BulkUploadModal({ isOpen, onClose, onSuccess }: BulkUploadModalP
                   
                   {tenants.length > 0 && tenantSearch.length > 1 && (
                     <div className="mt-2 border border-border/50 rounded-lg bg-background max-h-32 overflow-auto">
-                      {tenants.map((t: any) => (
+                      {tenants.map((t: { _id: string, name: string }) => (
                         <div 
                           key={t._id} 
                           className={`px-3 py-2 text-sm cursor-pointer hover:bg-muted ${tenantId === t._id ? 'bg-primary/10 text-primary font-bold' : ''}`}

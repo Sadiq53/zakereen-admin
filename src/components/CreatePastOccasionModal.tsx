@@ -6,6 +6,8 @@ import api from "@/lib/api";
 import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
 import { useDebounce } from "@/lib/hooks/useDebounce";
+import { Kalam, Location, Group } from "@/types/models";
+import { isAxiosError } from "axios";
 
 interface CreatePastOccasionModalProps {
   isOpen: boolean;
@@ -14,13 +16,19 @@ interface CreatePastOccasionModalProps {
 }
 
 const KALAM_TYPES = [
-    { label: "Salam", value: "salam" },
-    { label: "Noha", value: "noha" },
-    { label: "Madeh", value: "madeh" },
-    { label: "Nasihat", value: "nasihat" },
-    { label: "Risa", value: "risa" },
-    { label: "Na'at", value: "na'at" },
+    { label: "Dua", value: "dua" },
     { label: "Ilteja", value: "ilteja" },
+    { label: "Madeh", value: "madeh" },
+    { label: "Manqabat", value: "manqabat" },
+    { label: "Manzumaat", value: "manzumaat" },
+    { label: "Munajaat", value: "munajaat" },
+    { label: "Naat", value: "naat" },
+    { label: "Nasheed", value: "nasheed" },
+    { label: "Nasihat", value: "nasihat" },
+    { label: "Noha", value: "noha" },
+    { label: "Qasida", value: "qasida" },
+    { label: "Risa", value: "risa" },
+    { label: "Salam", value: "salam" },
 ];
 
 export function CreatePastOccasionModal({ isOpen, onClose, onSuccess }: CreatePastOccasionModalProps) {
@@ -126,7 +134,7 @@ export function CreatePastOccasionModal({ isOpen, onClose, onSuccess }: CreatePa
   };
 
   // Kalam Search state
-  const [kalamSuggestions, setKalamSuggestions] = useState<{ [key: number]: any[] }>({});
+  const [kalamSuggestions, setKalamSuggestions] = useState<{ [key: number]: Kalam[] }>({});
   const searchTimersRef = useRef<{ [key: number]: NodeJS.Timeout }>({});
 
   const handleKalamSearch = (index: number, term: string) => {
@@ -213,8 +221,14 @@ export function CreatePastOccasionModal({ isOpen, onClose, onSuccess }: CreatePa
         handleReset();
         onClose();
       }, 2000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.message || "Failed to create past occasion");
+    } catch (err) {
+      if (isAxiosError(err)) {
+        setError(err.response?.data?.message || err.message);
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Failed to create past occasion");
+      }
     } finally {
       setLoading(false);
     }
@@ -331,7 +345,7 @@ export function CreatePastOccasionModal({ isOpen, onClose, onSuccess }: CreatePa
                   <select 
                     value={formData.locationId || ""} 
                     onChange={e => {
-                      const loc = locations.find((l: any) => l._id === e.target.value);
+                      const loc = locations.find((l: Location) => l._id === e.target.value);
                       setFormData({
                         ...formData, 
                         locationId: e.target.value,
@@ -341,7 +355,7 @@ export function CreatePastOccasionModal({ isOpen, onClose, onSuccess }: CreatePa
                     className="w-full px-4 py-2.5 bg-background border border-border/50 rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all text-sm shadow-sm"
                   >
                     <option value="">Select a location...</option>
-                    {locations.map((loc: any) => (
+                    {locations.map((loc: Location) => (
                       <option key={loc._id} value={loc._id}>{loc.name}</option>
                     ))}
                   </select>
@@ -437,16 +451,16 @@ export function CreatePastOccasionModal({ isOpen, onClose, onSuccess }: CreatePa
                           />
                           {kalamSuggestions[idx] && kalamSuggestions[idx].length > 0 && ev.name && (
                             <div className="absolute top-full left-0 right-0 mt-1 bg-background border border-border/50 rounded-lg shadow-lg z-50 max-h-40 overflow-auto">
-                              {kalamSuggestions[idx].map((k: any) => (
+                              {kalamSuggestions[idx].map((k: Kalam) => (
                                 <div 
                                   key={k._id}
                                   onClick={() => {
-                                    handleEventChange(idx, "name", k.name);
+                                    handleEventChange(idx, "name", k.title);
                                     setKalamSuggestions(prev => ({ ...prev, [idx]: [] }));
                                   }}
                                   className="px-3 py-2 text-sm hover:bg-muted cursor-pointer"
                                 >
-                                  {k.name}
+                                  {k.title}
                                 </div>
                               ))}
                             </div>
@@ -461,7 +475,7 @@ export function CreatePastOccasionModal({ isOpen, onClose, onSuccess }: CreatePa
                             className={`w-full px-3 py-2 bg-transparent border rounded-lg outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all text-sm ${!ev.party ? 'border-destructive/50' : 'border-border/50'}`}
                           >
                             <option value="">Recited By (Required) *</option>
-                            {groups.map((g: any) => (
+                            {groups.map((g: Group) => (
                               <option key={g._id} value={g._id}>{g.name}</option>
                             ))}
                           </select>

@@ -61,7 +61,7 @@ export default function VocalSessionsPage() {
   };
 
   const createMutation = useMutation({
-    mutationFn: async (payload: any) => {
+    mutationFn: async (payload: Record<string, unknown>) => {
       return await api.post("/vocal-sessions/create", payload);
     },
     onSuccess: () => {
@@ -71,7 +71,7 @@ export default function VocalSessionsPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, payload }: { id: string, payload: any }) => {
+    mutationFn: async ({ id, payload }: { id: string, payload: Record<string, unknown> }) => {
       return await api.patch(`/vocal-sessions/update/${id}`, payload);
     },
     onSuccess: () => {

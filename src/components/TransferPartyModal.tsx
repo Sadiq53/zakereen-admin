@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { X, ArrowRightLeft, Loader2, AlertCircle } from "lucide-react";
 import api from "@/lib/api";
 import { useDebounce } from "@/lib/hooks/useDebounce";
+import { User } from "@/types/models";
+import { isAxiosError } from "axios";
 
 interface TransferPartyModalProps {
   isOpen: boolean;
@@ -14,7 +16,7 @@ interface TransferPartyModalProps {
     fullname: string;
     belongsto: string; // current party
     role: string;
-    tenantId: any;
+    tenantId: string | null;
   };
 }
 
@@ -37,7 +39,7 @@ export function TransferPartyModal({ isOpen, onClose, onSuccess, user }: Transfe
       api.get(`/users/fetch/paginated?party=${user.belongsto}&limit=100`)
         .then(res => {
           // Filter out the current user themselves
-          const members = res.data.users.filter((m: any) => m._id !== user._id);
+          const members = res.data.users.filter((m: User) => m._id !== user._id);
           setPartyMembers(members);
         })
         .catch(err => console.error(err))
@@ -59,8 +61,14 @@ export function TransferPartyModal({ isOpen, onClose, onSuccess, user }: Transfe
       });
       onSuccess();
       onClose();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to transfer party");
+    } catch (err) {
+      if (isAxiosError(err)) {
+        setError(err.response?.data?.message || "Failed to transfer party");
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Failed to transfer party");
+      }
     } finally {
       setLoading(false);
     }

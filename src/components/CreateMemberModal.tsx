@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { X, UserPlus, Search, Loader2 } from "lucide-react";
+import { isAxiosError } from "axios";
 import api from "@/lib/api";
 import { useSession } from "next-auth/react";
 import { useDebounce } from "@/lib/hooks/useDebounce";
@@ -60,8 +61,14 @@ export function CreateMemberModal({ isOpen, onClose, onSuccess }: CreateMemberMo
       await api.post("/users/create", formData);
       onSuccess();
       onClose();
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to create member");
+    } catch (err: unknown) {
+      if (isAxiosError(err)) {
+        setError(err.response?.data?.message || "Failed to create member");
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Failed to create member");
+      }
     } finally {
       setLoading(false);
     }

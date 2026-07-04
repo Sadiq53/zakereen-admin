@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
+import { Tenant } from "@/types/models";
 import { format } from "date-fns";
 import Link from "next/link";
 import { PlusCircle, Search, ArrowUpRight, Building2, Users, Calendar } from "lucide-react";
@@ -27,7 +28,7 @@ export default function TenantsPage() {
 
   const filtered = useMemo(() => {
     if (!tenants) return [];
-    return tenants.filter((t: any) => {
+    return tenants.filter((t: Tenant) => {
       const matchSearch = t.name?.toLowerCase().includes(search.toLowerCase()) || t.slug?.toLowerCase().includes(search.toLowerCase());
       const matchStatus = statusFilter === "all" || t.status === statusFilter;
       return matchSearch && matchStatus;
@@ -36,8 +37,8 @@ export default function TenantsPage() {
 
   const statusCounts = useMemo(() => {
     if (!tenants) return { all: 0, active: 0, pending_setup: 0, suspended: 0 };
-    const counts: any = { all: tenants.length, active: 0, pending_setup: 0, suspended: 0 };
-    tenants.forEach((t: any) => { if (counts[t.status] !== undefined) counts[t.status]++; });
+    const counts: Record<string, number> = { all: tenants.length, active: 0, pending_setup: 0, suspended: 0 };
+    tenants.forEach((t: Tenant) => { if (counts[t.status] !== undefined) counts[t.status]++; });
     return counts;
   }, [tenants]);
 
@@ -112,7 +113,7 @@ export default function TenantsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map((tenant: any) => {
+          {filtered.map((tenant: Tenant) => {
             const sc = STATUS_CONFIG[tenant.status] || STATUS_CONFIG.active;
             return (
               <Link

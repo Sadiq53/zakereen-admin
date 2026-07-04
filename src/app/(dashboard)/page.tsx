@@ -6,11 +6,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
 import { Building2, Users, Calendar, TrendingUp, ArrowUpRight, Clock, BookOpen, Activity } from "lucide-react";
 import Link from "next/link";
+import { Tenant } from "@/types/models";
 import { format } from "date-fns";
 import { CreatePastOccasionModal } from "@/components/CreatePastOccasionModal";
 
 // ── KPI Card ──────────────────────────────────────────────────
-function KpiCard({ title, value, subtitle, icon: Icon, accent }: { title: string; value: string | number; subtitle: string; icon: any; accent?: string }) {
+function KpiCard({ title, value, subtitle, icon: Icon, accent }: { title: string; value: string | number; subtitle: string; icon: React.ElementType; accent?: string }) {
   return (
     <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow duration-300 group">
       <div className="flex items-start justify-between mb-4">
@@ -264,8 +265,7 @@ export default function DashboardPage() {
               <p className="text-sm text-muted-foreground">Loading analytics...</p>
             ) : topKalams.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-4">No recital data available.</p>
-            ) : (
-              topKalams.map((kalam: any, idx: number) => (
+            ) : topKalams.map((kalam: { _id?: string, name: string, count: number }, idx: number) => (
                 <div key={idx} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-bold text-muted-foreground w-4">{idx + 1}.</span>
@@ -273,8 +273,7 @@ export default function DashboardPage() {
                   </div>
                   <span className="text-xs font-semibold px-2 py-1 bg-secondary rounded-md">{kalam.count}x</span>
                 </div>
-              ))
-            )}
+              ))}
           </div>
         </div>
 
@@ -289,8 +288,7 @@ export default function DashboardPage() {
               <p className="text-sm text-muted-foreground">Loading analytics...</p>
             ) : globalStats?.topParties?.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-4">No party data available.</p>
-            ) : (
-              globalStats?.topParties?.map((party: any, idx: number) => (
+            ) : globalStats?.topParties?.map((party: { _id: string, party: string, count: number }, idx: number) => (
                 <div key={idx} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-bold text-muted-foreground w-4">{idx + 1}.</span>
@@ -303,8 +301,7 @@ export default function DashboardPage() {
                   </div>
                   <span className="text-xs font-semibold px-2 py-1 bg-secondary rounded-md">{party.count}</span>
                 </div>
-              ))
-            )}
+              ))}
           </div>
         </div>
 
@@ -318,7 +315,7 @@ export default function DashboardPage() {
             {tenantsLoading ? (
               <p className="text-sm text-muted-foreground">Loading...</p>
             ) : (
-              tenants?.slice(0, 5).map((t: any) => (
+              tenants?.slice(0, 5).map((t: Tenant) => (
                 <Link
                   key={t._id}
                   href={`/tenants/${t._id}`}

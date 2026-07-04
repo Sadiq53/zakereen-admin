@@ -10,7 +10,7 @@ if (!process.env.NEXTAUTH_SECRET) {
   );
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://zakereen.crewvia.in";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://zakereen.crewvia.in/api/v1";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -26,7 +26,7 @@ export const authOptions: NextAuthOptions = {
         }
 
         try {
-          const res = await fetch(`${API_BASE_URL}/api/v1/users/authentication/login`, {
+          const res = await fetch(`${API_URL}/users/authentication/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

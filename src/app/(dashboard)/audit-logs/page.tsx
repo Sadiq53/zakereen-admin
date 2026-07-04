@@ -25,7 +25,7 @@ export default function AuditLogsPage() {
     if (!logs) return [];
     if (!search) return logs;
     const lower = search.toLowerCase();
-    return logs.filter((log: any) => 
+    return logs.filter((log: { action?: string, actorId?: { userid?: string }, targetId?: string, _id: string, timestamp: string, actorModel?: string, targetModel?: string }) => 
       log.action?.toLowerCase().includes(lower) ||
       log.actorId?.userid?.toLowerCase().includes(lower) ||
       log.targetId?.toLowerCase().includes(lower)
@@ -81,7 +81,7 @@ export default function AuditLogsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/40">
-                {filteredLogs.map((log: any) => (
+                {filteredLogs.map((log: { action?: string, actorId?: { userid?: string }, targetId?: string, _id: string, timestamp: string, actorModel?: string, targetModel?: string, actorRole?: string, details?: any, metadata?: { fieldsChanged?: string[], previousStatus?: string, newStatus?: string } }) => (
                   <tr key={log._id} className="hover:bg-secondary/40 transition-colors group">
                     <td className="px-6 py-4 whitespace-nowrap text-muted-foreground">
                       {format(new Date(log.timestamp), 'MMM d, yyyy')}
