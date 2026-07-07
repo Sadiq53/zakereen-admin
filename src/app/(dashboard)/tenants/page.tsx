@@ -45,7 +45,7 @@ export default function TenantsPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Jamaats</h1>
           <p className="text-sm text-muted-foreground mt-1">Manage all registered Jamaats in the system.</p>
@@ -71,7 +71,7 @@ export default function TenantsPage() {
             className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/50"
           />
         </div>
-        <div className="flex gap-1.5 bg-secondary/60 p-1 rounded-xl">
+        <div className="flex gap-1.5 bg-secondary/60 p-1 rounded-xl overflow-x-auto w-full sm:w-auto">
           {(["all", "active", "pending_setup", "suspended"] as const).map((s) => (
             <button
               key={s}
@@ -82,7 +82,9 @@ export default function TenantsPage() {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {s === "all" ? "All" : s === "pending_setup" ? "Pending" : s.charAt(0).toUpperCase() + s.slice(1)}
+              <span className="whitespace-nowrap">
+                {s === "all" ? "All" : s === "pending_setup" ? "Pending" : s.charAt(0).toUpperCase() + s.slice(1)}
+              </span>
               <span className="ml-1.5 text-[10px] opacity-60">{statusCounts[s]}</span>
             </button>
           ))}

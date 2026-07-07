@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { LayoutDashboard, Users, ScrollText, Music, LogOut, ArrowRightLeft, UserCircle } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
+import { useSidebar } from "./SidebarContext";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -25,6 +26,7 @@ interface SidebarProps {
 
 export function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname();
+  const { isOpen, close } = useSidebar();
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -32,7 +34,21 @@ export function Sidebar({ user }: SidebarProps) {
   };
 
   return (
-    <aside className="w-64 border-r border-border/50 bg-card flex flex-col shrink-0">
+    <>
+      {/* Mobile Backdrop */}
+      {isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
+          onClick={close}
+        />
+      )}
+
+      <aside 
+        className={cn(
+          "fixed inset-y-0 left-0 z-50 w-64 border-r border-border/50 bg-card flex flex-col shrink-0 transition-transform duration-300 md:static md:translate-x-0",
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
       {/* Brand */}
       <div className="p-6 pb-5">
         <div className="flex items-center gap-3">
@@ -62,6 +78,7 @@ export function Sidebar({ user }: SidebarProps) {
             <Link
               key={item.href}
               href={item.href}
+              onClick={close}
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
                 active
@@ -98,5 +115,6 @@ export function Sidebar({ user }: SidebarProps) {
         </button>
       </div>
     </aside>
+    </>
   );
 }

@@ -114,8 +114,8 @@ export function CreateMemberModal({ isOpen, onClose, onSuccess }: CreateMemberMo
             </div>
             
             <div>
-              <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Phone Number *</label>
-              <input required type="text" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full px-4 py-2.5 bg-background border border-border/50 rounded-xl outline-none focus:border-primary text-sm font-medium" />
+              <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Phone Number</label>
+              <input type="text" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full px-4 py-2.5 bg-background border border-border/50 rounded-xl outline-none focus:border-primary text-sm font-medium" />
             </div>
             
             <div>
@@ -124,8 +124,8 @@ export function CreateMemberModal({ isOpen, onClose, onSuccess }: CreateMemberMo
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Role *</label>
-              <select required value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})} className="w-full px-4 py-2.5 bg-background border border-border/50 rounded-xl outline-none focus:border-primary text-sm font-medium">
+              <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Role</label>
+              <select value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})} className="w-full px-4 py-2.5 bg-background border border-border/50 rounded-xl outline-none focus:border-primary text-sm font-medium">
                 <option value="member">Member</option>
                 <option value="groupadmin">Group Admin</option>
                 <option value="admin">Admin</option>

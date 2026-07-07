@@ -139,10 +139,10 @@ export default function AllMembersPage() {
           </p>
         </div>
         
-        <div className="flex items-center gap-3 w-full md:w-auto">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
           {/* Total Count Pill */}
           {!isLoading && data && (
-            <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-primary/5 border border-primary/20 rounded-full text-primary font-medium text-sm">
+            <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-primary/5 border border-primary/20 rounded-full text-primary font-medium text-sm justify-center">
               <User className="w-4 h-4" />
               <span>{data.pages[0].pagination.total} Total Members</span>
             </div>
@@ -150,7 +150,7 @@ export default function AllMembersPage() {
 
           <button 
             onClick={() => setIsBulkUploadOpen(true)}
-            className="flex items-center gap-2 px-5 py-2.5 bg-secondary text-secondary-foreground hover:bg-secondary/90 font-medium text-sm rounded-xl transition-all shadow-sm"
+            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-secondary text-secondary-foreground hover:bg-secondary/90 font-medium text-sm rounded-xl transition-all shadow-sm w-full sm:w-auto"
           >
             <Upload className="w-4 h-4" />
             Bulk Upload
@@ -158,7 +158,7 @@ export default function AllMembersPage() {
 
           <button 
             onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm rounded-xl transition-all shadow-sm shadow-primary/20"
+            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm rounded-xl transition-all shadow-sm shadow-primary/20 w-full sm:w-auto"
           >
             <UserPlus className="w-4 h-4" />
             Create Member
