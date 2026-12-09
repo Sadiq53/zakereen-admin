@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import api from "@/lib/api";
 import { format } from "date-fns";
-import { ArrowLeft, CheckCircle, Ban, Users, Calendar, BarChart3, User, Mail, Hash, Shield, Clock, X, Image as ImageIcon, Star, TrendingUp, TrendingDown, MapPin } from "lucide-react";
+import { ArrowLeft, CheckCircle, Ban, Users, Calendar, BarChart3, User, Mail, Hash, Shield, Clock, X, Image as ImageIcon, Star, TrendingUp, TrendingDown, MapPin, Megaphone } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
 
@@ -83,6 +83,15 @@ export default function TenantDetailsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tenant", tenantId] });
       queryClient.invalidateQueries({ queryKey: ["tenants"] });
+    },
+  });
+
+  const announcementToggleMutation = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      return await api.post(`/admin/tenants/${tenantId}/announcement-toggle`, { enabled });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tenant", tenantId] });
     },
   });
 
@@ -410,6 +419,39 @@ export default function TenantDetailsPage() {
             </div>
           )}
         </div>
+
+        {/* Announcement Service */}
+        {(() => {
+          const announcementEnabled = tenant.settings?.announcementEnabled !== false;
+          return (
+            <div className="col-span-12 md:col-span-8 bg-card border border-border/60 rounded-2xl p-6 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-5">Services</p>
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${announcementEnabled ? "bg-zk-green-100" : "bg-secondary"}`}>
+                    <Megaphone className={`w-4 h-4 ${announcementEnabled ? "text-zk-green-600" : "text-muted-foreground"}`} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold">Announcement Service</p>
+                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed max-w-md">
+                      When off, this Jamaat&apos;s users cannot open announcement groups and the server stops streaming
+                      real-time announcement events for them, reducing cost. Existing groups are preserved.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  role="switch"
+                  aria-checked={announcementEnabled}
+                  disabled={announcementToggleMutation.isPending}
+                  onClick={() => announcementToggleMutation.mutate(!announcementEnabled)}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${announcementEnabled ? "bg-zk-green-500" : "bg-secondary border border-border"}`}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${announcementEnabled ? "translate-x-6" : "translate-x-1"}`} />
+                </button>
+              </div>
+            </div>
+          );
+        })()}
 
       </div>
 

@@ -10,7 +10,7 @@ if (!process.env.NEXTAUTH_SECRET) {
   );
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://zakereen.crewvia.in/api/v1";
+const DEFAULT_API_URL = "http://localhost:8080/api/v1";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -25,10 +25,14 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
+        const API_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
         try {
           const res = await fetch(`${API_URL}/users/authentication/login`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              ...(API_URL.includes("ngrok") ? { "ngrok-skip-browser-warning": "true" } : {}),
+            },
             body: JSON.stringify({
               userid: credentials.userid,
               userpass: credentials.userpass,

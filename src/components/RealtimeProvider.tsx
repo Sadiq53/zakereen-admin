@@ -1,42 +1,64 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { io, Socket } from "socket.io-client";
+import { useEffect } from "react";
+import { io } from "socket.io-client";
 import { useQueryClient } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
 
 export function RealtimeProvider() {
   const queryClient = useQueryClient();
-  const [socket, setSocket] = useState<Socket | null>(null);
+  const { data: session, status } = useSession();
+  const accessToken = session?.user?.accessToken;
+  const tenantId = session?.user?.tenantId;
 
   useEffect(() => {
-    // Assuming backend runs on NEXT_PUBLIC_API_URL or defaults to localhost:8080
-    const SOCKET_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || "http://localhost:8080";
-    
+    if (status !== "authenticated" || !accessToken) {
+      return;
+    }
+
+    const SOCKET_URL =
+      process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/v1\/?$/, "") ||
+      "http://localhost:8080";
+
     const socketInstance = io(SOCKET_URL, {
-      transports: ["websocket", "polling"],
+      auth: { token: accessToken },
+      transports: ["polling", "websocket"],
       reconnectionAttempts: 5,
+      ...(SOCKET_URL.includes("ngrok")
+        ? { extraHeaders: { "ngrok-skip-browser-warning": "true" } }
+        : {}),
     });
 
     socketInstance.on("connect", () => {
-      console.log("Connected to Realtime Backend", socketInstance.id);
+      if (tenantId) {
+        socketInstance.emit("joinTenant", tenantId);
+      }
     });
 
-    // Listen for global tenant updates
-    socketInstance.on("tenantUpdated", () => {
-      console.log("Tenant data updated. Invalidating queries...");
+    socketInstance.on("connect_error", (err) => {
+      if (err?.message?.toLowerCase().includes("authentication")) {
+        socketInstance.disconnect();
+      }
+    });
+
+    const invalidateAll = () => {
       queryClient.invalidateQueries({ queryKey: ["tenants"] });
       queryClient.invalidateQueries({ queryKey: ["global-stats"] });
       queryClient.invalidateQueries({ queryKey: ["tenantStats"] });
-    });
+      queryClient.invalidateQueries({ queryKey: ["tenant-stats-overview"] });
+    };
 
-    setSocket(socketInstance);
+    // Listen for global & tenant updates
+    socketInstance.on("tenantUpdated", invalidateAll);
+    socketInstance.on("occasion:created", invalidateAll);
+    socketInstance.on("occasion:updated", invalidateAll);
+    socketInstance.on("user:created", invalidateAll);
+    socketInstance.on("user:updated", invalidateAll);
 
     return () => {
       socketInstance.disconnect();
     };
-  }, [queryClient]);
+  }, [queryClient, status, accessToken, tenantId]);
 
-  // We can render a connection status indicator or just return null
-  // We'll return null to keep this purely logical, as the layout has its own UI
   return null;
 }

@@ -35,7 +35,12 @@ export default function DashboardPage() {
   const queryClient = useQueryClient();
 
   // Root Admin Queries
-  const { data: globalStats, isLoading: statsLoading } = useQuery({
+  const {
+    data: globalStats,
+    isLoading: statsLoading,
+    isError: statsError,
+    refetch: refetchGlobalStats,
+  } = useQuery({
     queryKey: ["global-stats"],
     queryFn: async () => {
       const res = await api.get("/admin/stats/global");
@@ -44,7 +49,12 @@ export default function DashboardPage() {
     enabled: isRootAdmin,
   });
 
-  const { data: tenants, isLoading: tenantsLoading } = useQuery({
+  const {
+    data: tenants,
+    isLoading: tenantsLoading,
+    isError: tenantsError,
+    refetch: refetchTenants,
+  } = useQuery({
     queryKey: ["tenants"],
     queryFn: async () => {
       const res = await api.get("/admin/tenants");
@@ -54,7 +64,12 @@ export default function DashboardPage() {
   });
 
   // Coordinator Queries
-  const { data: tenantStats, isLoading: tenantStatsLoading } = useQuery({
+  const {
+    data: tenantStats,
+    isLoading: tenantStatsLoading,
+    isError: tenantStatsError,
+    refetch: refetchTenantStats,
+  } = useQuery({
     queryKey: ["tenant-stats-overview"],
     queryFn: async () => {
       const res = await api.get("/analytics/overview");
@@ -91,6 +106,15 @@ export default function DashboardPage() {
           onClose={() => setIsOccasionModalOpen(false)} 
           onSuccess={() => queryClient.invalidateQueries()} 
         />
+
+        {tenantStatsError && (
+          <div className="flex items-center justify-between gap-4 p-4 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm">
+            <span>Unable to load dashboard data from the API server.</span>
+            <button onClick={() => refetchTenantStats()} className="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-medium">
+              Retry
+            </button>
+          </div>
+        )}
 
         <div className="grid grid-cols-12 gap-5">
           <div className="col-span-12 md:col-span-4">
@@ -185,6 +209,21 @@ export default function DashboardPage() {
         onClose={() => setIsOccasionModalOpen(false)} 
         onSuccess={() => queryClient.invalidateQueries()} 
       />
+
+      {(statsError || tenantsError) && (
+        <div className="flex items-center justify-between gap-4 p-4 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm">
+          <span>Unable to reach or authenticate with the API server. Check connection or sign in again.</span>
+          <button
+            onClick={() => {
+              refetchGlobalStats();
+              refetchTenants();
+            }}
+            className="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-medium shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Bento Grid */}
       <div className="grid grid-cols-12 gap-5">
