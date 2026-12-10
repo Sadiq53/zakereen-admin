@@ -17,7 +17,7 @@ export function RealtimeProvider() {
     }
 
     const SOCKET_URL =
-      process.env.NEXT_API_URL?.replace(/\/api\/v1\/?$/, "") ||
+      process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/v1\/?$/, "") ||
       "http://localhost:8080";
 
     const socketInstance = io(SOCKET_URL, {

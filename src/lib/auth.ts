@@ -25,7 +25,10 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        const API_URL = process.env.NEXT_API_URL || DEFAULT_API_URL;
+        const API_URL =
+          process.env.NEXT_PUBLIC_API_URL ||
+          process.env.NEXT_API_URL ||
+          DEFAULT_API_URL;
         try {
           const res = await fetch(`${API_URL}/users/authentication/login`, {
             method: "POST",
